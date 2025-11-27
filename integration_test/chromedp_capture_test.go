@@ -14,7 +14,7 @@ import (
 	"fofaDetection/internal/screenshot"
 )
 
-// TestCaptureUrlIntegration 这是一个真正稳定可运行的集成测试
+
 func TestCaptureUrlIntegration(t *testing.T) {
 	t.Log("Starting Chromedp Integration Test")
 

@@ -59,7 +59,6 @@ func NewClient(apiKey, proxy string) *Client {
 	}
 }
 
-// Search 执行 FOFA 查询
 func (c *Client) Search(query string, size int) ([]Result, error) {
 	// if c.Email == "" {
 	// 	return nil, fmt.Errorf("FOFA client email not set. Please replace 'YOUR_FOFA_EMAIL' in fofa/client.go")
@@ -67,7 +66,6 @@ func (c *Client) Search(query string, size int) ([]Result, error) {
 
 	qbase64 := base64.StdEncoding.EncodeToString([]byte(query))
 
-	// 构建查询参数
 	params := url.Values{}
 	//params.Add("email", c.Email)
 	params.Add("key", c.APIKey)

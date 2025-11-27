@@ -60,7 +60,6 @@ var rootCmd = &cobra.Command{
 	},
 }
 
-// Execute 启动根命令
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Println(err)
@@ -81,7 +80,7 @@ func init() {
 	rootCmd.PersistentFlags().IntVarP(&config.Cfg.QuerySize, "size", "s", 100, "Number of FOFA results to retrieve")
 	rootCmd.PersistentFlags().StringVarP(&config.Cfg.Proxy, "proxy", "p", "", "HTTP/SOCKS proxy address (e.g., http://127.0.0.1:8080)")
 
-	// 将命令行参数与 Viper 绑定
+
 	viper.BindPFlag("fofa_api_key", rootCmd.PersistentFlags().Lookup("key"))
 	viper.BindPFlag("concurrency", rootCmd.PersistentFlags().Lookup("concurrency"))
 	viper.BindPFlag("query_size", rootCmd.PersistentFlags().Lookup("size"))
