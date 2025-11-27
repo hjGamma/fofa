@@ -1,5 +1,5 @@
 使用方法
- go run .\main.go -q 百度 -k 0f54db9624c2d28f5148594eaa45ecb9
+ go run .\main.go -q 百度 -k xxxxxxxxxx
  -q "domain:baidu.com,title:百度"
  -c config文件
  -k fofa API
