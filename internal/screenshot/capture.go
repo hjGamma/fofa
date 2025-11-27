@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"log"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -25,12 +26,15 @@ type ScreenshotResult struct {
 	Error      error
 }
 
+var invalidFilenameChars = regexp.MustCompile(`[<>:"/\\|?*]`)
+
 func captureWorker(browserCtx context.Context, inputChan <-chan fofa.Result, outputChan chan<- ScreenshotResult, wg *sync.WaitGroup) {
 	defer wg.Done()
-	tabCtx, cancel := chromedp.NewContext(browserCtx)
-	defer cancel()
+
 	for target := range inputChan {
+		tabCtx, cancel := chromedp.NewContext(browserCtx)
 		result := CaptureUrl(tabCtx, target)
+		cancel()
 		outputChan <- result
 	}
 }
@@ -52,8 +56,7 @@ func CaptureUrl(ctx context.Context, target fofa.Result) ScreenshotResult {
 	var buf []byte
 	var title string
 	var finalURL string
-	var statusCode int32 = 0 
-
+	var statusCode int32 = 0
 
 	chromedp.ListenTarget(taskCtx, func(ev interface{}) {
 		if ev, ok := ev.(*network.EventResponseReceived); ok {
@@ -74,6 +77,7 @@ func CaptureUrl(ctx context.Context, target fofa.Result) ScreenshotResult {
 		chromedp.Tasks{
 			chromedp.Navigate(urlToNavigate),
 			chromedp.WaitReady("body"),
+			chromedp.Sleep(3 * time.Second),
 			chromedp.ActionFunc(func(ctx context.Context) error {
 				// 获取最终 URL 和标题
 				finalURL = target.Host // 在监听器中获取状态码
@@ -88,16 +92,22 @@ func CaptureUrl(ctx context.Context, target fofa.Result) ScreenshotResult {
 
 	if err != nil {
 		res.Error = fmt.Errorf("chromedp task failed: %w", err)
-		res.StatusCode = int(statusCode) // 尝试返回捕获到的状态码
+		res.StatusCode = int(statusCode)
 		return res
 	}
+	safeIP := strings.ReplaceAll(target.IP, ":", "_")
+	safeIP = invalidFilenameChars.ReplaceAllString(safeIP, "")
+	safeIP = strings.TrimSpace(safeIP)
+	filename := fmt.Sprintf("screenshots/%s.png", safeIP)
+	if target.IP == "" {
+		filename = fmt.Sprintf("screenshots/unknown_%s.png", time.Now().Format("20060102150405"))
+	}
 
-	filename := fmt.Sprintf("screenshots/%s_%s.png", target.IP, target.Port)
 	if err := ioutil.WriteFile(filename, buf, 0644); err != nil {
-		res.Error = fmt.Errorf("failed to save screenshot: %w", err)
+		// 确保错误信息包含文件名
+		res.Error = fmt.Errorf("failed to save screenshot: open %s: %w", filename, err)
 		return res
 	}
-
 	return ScreenshotResult{
 		URL:        finalURL,
 		StatusCode: int(statusCode),
@@ -111,9 +121,20 @@ func RunCaptures(results []fofa.Result, concurrency int) []ScreenshotResult {
 	log.Println("Starting headless browser...")
 
 	opts := append(chromedp.DefaultExecAllocatorOptions[:],
-		chromedp.Flag("ignore-certificate-errors", true), // 忽略证书错误
+		// 核心配置
+		chromedp.Flag("ignore-certificate-errors", true),
+		chromedp.DisableGPU, // 推荐：提高稳定性，减少资源占用
+
+		// 确保无头模式打开（通常默认已包含，但明确指定更安全）
+		chromedp.Flag("headless", true),
 	)
+
 	if config.Cfg.Proxy != "" {
+		// 检查代理格式是否正确（例如，是否以 http:// 或 socks5:// 开头）
+		if !strings.HasPrefix(config.Cfg.Proxy, "http") && !strings.HasPrefix(config.Cfg.Proxy, "socks") {
+			log.Printf("Warning: Proxy string '%s' may be missing protocol prefix (http:// or socks5://).", config.Cfg.Proxy)
+			// 这里可以添加更严格的检查或直接报错
+		}
 		opts = append(opts, chromedp.ProxyServer(config.Cfg.Proxy))
 	}
 

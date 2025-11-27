@@ -7,7 +7,7 @@ import (
 
 func TestCaptureUrl(t *testing.T) {
 	result := []fofa.Result{
-		{Host: "https://www.baidu.com",
+		{Host: "https://www.lizuzhe.com",
 			IP:   "127.0.0.1",
 			Port: "80"},
 	}

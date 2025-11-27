@@ -15,10 +15,9 @@ import (
 )
 
 var (
-	cfgFile string
+	cfgFile     string
 	searchQuery string
 )
-
 
 var rootCmd = &cobra.Command{
 	Use:   "fofa-screenshot-cli",
@@ -72,13 +71,10 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-
 	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "config.yaml", "config file path (default is config.yaml)")
-
 
 	rootCmd.PersistentFlags().StringVarP(&searchQuery, "query", "q", "", "FOFA search syntax (required)")
 	rootCmd.MarkPersistentFlagRequired("query")
-
 
 	rootCmd.PersistentFlags().StringVarP(&config.Cfg.FofaAPIKey, "key", "k", "", "FOFA API Key (can be set via config file or env FOFA_API_KEY)")
 	rootCmd.PersistentFlags().IntVarP(&config.Cfg.Concurrency, "concurrency", "j", 5, "Number of concurrent screenshots")
@@ -93,11 +89,10 @@ func init() {
 
 }
 
-
 func initConfig() {
 
 	viper.SetDefault("concurrency", 5)
-	viper.SetDefault("query_size", 100)
+	viper.SetDefault("query_size", 10)
 	viper.SetConfigFile(cfgFile)
 	viper.SetConfigType("yaml")
 
@@ -108,7 +103,6 @@ func initConfig() {
 			log.Printf("Warning reading config file: %v", err)
 		}
 	}
-
 
 	viper.SetEnvPrefix("FOFA")
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_")) // 允许使用 FOFA_API_KEY

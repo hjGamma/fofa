@@ -12,15 +12,13 @@ import (
 	"time"
 )
 
-
 type FofaResponse struct {
 	Error   bool       `json:"error"`
 	ErrMsg  string     `json:"errmsg"`
 	Query   string     `json:"query"`
 	Size    int        `json:"size"`
-	Results [][]string `json:"results"` 
+	Results [][]string `json:"results"`
 }
-
 
 type Result struct {
 	Host string // host:port or url
@@ -29,20 +27,18 @@ type Result struct {
 	Port string
 }
 
-
 type Client struct {
-	APIKey     string
-	Email      string 
+	APIKey string
+	//	Email      string
 	BaseURL    string
 	HTTPClient *http.Client
 }
 
 func NewClient(apiKey, proxy string) *Client {
 
-	const FofaEmail = "343932102@qq.com"
+	//const FofaEmail = "343932102@qq.com"
 
-	tr := &http.Transport{
-	}
+	tr := &http.Transport{}
 
 	if proxy != "" {
 		proxyURL, err := url.Parse(proxy)
@@ -53,8 +49,8 @@ func NewClient(apiKey, proxy string) *Client {
 	}
 
 	return &Client{
-		APIKey:  apiKey,
-		Email:   FofaEmail,
+		APIKey: apiKey,
+		//Email:   FofaEmail,
 		BaseURL: "https://fofa.info/api/v1/search/all",
 		HTTPClient: &http.Client{
 			Transport: tr,
@@ -65,15 +61,15 @@ func NewClient(apiKey, proxy string) *Client {
 
 // Search 执行 FOFA 查询
 func (c *Client) Search(query string, size int) ([]Result, error) {
-	if c.Email == "" {
-		return nil, fmt.Errorf("FOFA client email not set. Please replace 'YOUR_FOFA_EMAIL' in fofa/client.go")
-	}
+	// if c.Email == "" {
+	// 	return nil, fmt.Errorf("FOFA client email not set. Please replace 'YOUR_FOFA_EMAIL' in fofa/client.go")
+	// }
 
 	qbase64 := base64.StdEncoding.EncodeToString([]byte(query))
 
 	// 构建查询参数
 	params := url.Values{}
-	params.Add("email", c.Email)
+	//params.Add("email", c.Email)
 	params.Add("key", c.APIKey)
 	params.Add("qbase64", qbase64)
 	params.Add("size", strconv.Itoa(size))

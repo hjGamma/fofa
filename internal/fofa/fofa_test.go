@@ -5,7 +5,7 @@ import (
 )
 
 func TestFofaSearch(t *testing.T) {
-	client := NewClient("b29975b0fa1021f744b008181cce5e35", "")
+	client := NewClient("0f54db9624c2d28f5148594eaa45ecb9", "")
 	results, err := client.Search("domain:baidu.com", 100)
 	if err != nil {
 		t.Fatalf("Failed to search: %v", err)
